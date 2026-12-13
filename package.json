@@ -1,0 +1,9 @@
+{
+  "name": "expiryguard",
+  "version": "1.0.0",
+  "description": "ExpiryGuard: web-based expiry risk scoring and alert system (PostgreSQL + Node.js + Bootstrap)",
+  "type": "module",
+  "scripts": { "start": "node server/index.js", "setup-db": "bash db/setup.sh" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "cookie-session": "^2.1.0", "dotenv": "^16.4.5", "express": "^4.21.0", "pg": "^8.13.0" }
+}
