@@ -10,9 +10,9 @@ PGPASSWORD=$REPL_PASSWORD "$PGBIN/pg_basebackup" -h "$PRIMARY_HOST" -p "$PRIMARY
 cat >> "$STANDBY_DIR/postgresql.auto.conf" <<CONF
 port = $STANDBY_PORT
 hot_standby = on
-unix_socket_directories = '$STANDBY_DIR'
 listen_addresses = '*'
 CONF
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) echo "unix_socket_directories = '$STANDBY_DIR'" >> "$STANDBY_DIR/postgresql.auto.conf";; esac   # Windows has no Unix sockets
 # Some installs (for example Debian/Ubuntu packages) keep the config files outside the data folder, so pg_basebackup does not copy them.
 [ -e "$STANDBY_DIR/postgresql.conf" ] || touch "$STANDBY_DIR/postgresql.conf"
 [ -e "$STANDBY_DIR/pg_ident.conf" ] || touch "$STANDBY_DIR/pg_ident.conf"

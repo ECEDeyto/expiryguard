@@ -11,5 +11,5 @@ $SU -d postgres -f 00_roles.sql
 $SU -d postgres -c "DROP DATABASE IF EXISTS expiryguard" -c "CREATE DATABASE expiryguard OWNER eg_admin"
 PGPASSWORD=admin_change_me $ADM -f 01_schema.sql -f 02_functions.sql -f 03_procedures.sql -f 04_triggers.sql
 $SU -d expiryguard -f 07_seed_generate_series.sql        # the 1,000,000-row load (about 1 minute)
-PGPASSWORD=admin_change_me $ADM -f 05_indexes.sql -f 06_security.sql
+PGPASSWORD=admin_change_me $ADM -f 05_indexes.sql -f 06_security.sql -f 08_change_password.sql
 echo "Database ready. Demo logins: owner / ChangeMe123 and employee / ChangeMe123"

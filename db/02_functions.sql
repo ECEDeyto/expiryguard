@@ -8,6 +8,7 @@ DO $$ BEGIN
   EXECUTE format('ALTER DATABASE %I SET plan_cache_mode = force_custom_plan', current_database());  -- keeps "optional filter" queries on their indexes
 END $$;
 
+-- Id of the signed-in user. The server sets it for each request; triggers and audit use it.
 CREATE FUNCTION fn_current_user_id() RETURNS int LANGUAGE sql STABLE AS $$
   SELECT NULLIF(current_setting('app.user_id', true), '')::int
 $$;
@@ -21,6 +22,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WHERE u.username = p_username AND u.status = 'Active' AND u.password_hash = crypt(p_password, u.password_hash)
 $$;
 
+-- Categories with how many products each has (owner page and filter drop-downs).
 CREATE FUNCTION fn_list_categories()
 RETURNS TABLE (category_id int, category_name varchar, moderate_days int, high_days int, products bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -29,6 +31,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   GROUP BY c.category_id ORDER BY c.category_name
 $$;
 
+-- Products with optional name search (trigram index) and category filter; paged.
 CREATE FUNCTION fn_list_products(p_q text DEFAULT NULL, p_category_id int DEFAULT NULL, p_limit int DEFAULT 20, p_offset int DEFAULT 0)
 RETURNS TABLE (product_id int, product_name varchar, unit varchar, is_active boolean, category_id int, category_name varchar, batches_in_stock bigint, total_count bigint)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -80,6 +83,7 @@ BEGIN
   ORDER BY v.expiry_date, v.batch_id LIMIT p_limit OFFSET p_offset;
 END $$;
 
+-- The five counters on the dashboard, in one row.
 CREATE FUNCTION fn_dashboard()
 RETURNS TABLE (products bigint, in_stock bigint, expired bigint, high bigint, moderate bigint, low bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -89,6 +93,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   FROM v_batch WHERE status = 'In stock'
 $$;
 
+-- Alerts that are still open (or acknowledged ones), newest first; paged.
 CREATE FUNCTION fn_list_alerts(p_acknowledged boolean DEFAULT false, p_limit int DEFAULT 20, p_offset int DEFAULT 0)
 RETURNS TABLE (alert_id bigint, batch_id bigint, product_name varchar, quantity int, expiry_date date, days_left int, risk_level risk_level, created_at timestamptz, total_count bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -98,12 +103,14 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   ORDER BY v.expiry_date, a.alert_id LIMIT p_limit OFFSET p_offset
 $$;
 
+-- All users without their password hashes.
 CREATE FUNCTION fn_list_users()
 RETURNS TABLE (user_id int, username varchar, full_name varchar, role user_role, status varchar)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT user_id, username, full_name, role, status FROM users ORDER BY username
 $$;
 
+-- Actions staff recorded (discard, mark down, ...), newest first; paged.
 CREATE FUNCTION fn_list_activity(p_limit int DEFAULT 20, p_offset int DEFAULT 0)
 RETURNS TABLE (log_id bigint, action_date timestamptz, product_name varchar, action_type action_kind, quantity int, reason varchar, username varchar, total_count bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -112,6 +119,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   ORDER BY l.log_id DESC LIMIT p_limit OFFSET p_offset
 $$;
 
+-- The audit trail written by the triggers, newest first; paged.
 CREATE FUNCTION fn_list_audit(p_limit int DEFAULT 20, p_offset int DEFAULT 0)
 RETURNS TABLE (audit_id bigint, changed_at timestamptz, table_name text, operation text, record_id text, username varchar, total_count bigint)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$

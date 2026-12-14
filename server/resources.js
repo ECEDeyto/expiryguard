@@ -23,6 +23,7 @@ export const resources = {
                      create: ['sp_user_create', 'username', 'full_name', 'password', 'role'],
                      update: ['sp_user_update', 'username', 'full_name', 'password', 'role', 'status'], remove: 'sp_user_delete' },
   audit:           { list: ['fn_list_audit', 'limit', 'offset'] },
+  password:        { update: ['sp_change_password', 'current_password', 'new_password'] },   // PUT /api/password/<your own user id>
   report_expiring: { list: ['fn_report_expiring', 'from', 'to', 'category_id', 'limit', 'offset'] },
   report_actions:  { list: ['fn_report_actions', 'from', 'to'] },
 };

@@ -5,7 +5,7 @@ from the primary's write-ahead log (WAL) as it happens. If the primary fails, th
 The web app lists both servers in `DB_HOSTS` and always uses the one that is not in recovery (`server/db.js`), so it reconnects by itself.
 
 The scripts use `bash` and the PostgreSQL command-line tools. On Windows use WSL or Git Bash (or run the commands inside them by hand).
-They were tested on Ubuntu with PostgreSQL 16, with both servers on one computer (ports 5432 and 5433). With two computers, set `PRIMARY_HOST` and `STANDBY_HOST`.
+They were tested on Ubuntu with PostgreSQL 16, with both servers on one computer (ports 5432 and 5433). On Windows, open Git Bash **as administrator** (step 1 edits `pg_hba.conf` inside Program Files), add PostgreSQL's `bin` folder to `PATH`, and restart the primary from Services (`postgresql-x64-16`). These scripts were not run on Windows by the author, so check each step's output. With two computers, set `PRIMARY_HOST` and `STANDBY_HOST`.
 
 ## Steps
 

@@ -18,10 +18,11 @@ npm install
 cp .env.example .env                       # then edit the passwords if you changed them
 PGHOST=localhost PGUSER=postgres PGPASSWORD=<your postgres password> bash db/setup.sh   # builds the database and loads 1,000,000 rows (about a minute)
 npm start                                  # http://localhost:3000
+npm test                                   # optional: 8 automated checks of the API
 ```
 
 Demo logins (change them in the Users page): `owner` / `ChangeMe123` and `employee` / `ChangeMe123`.
-Without bash, run the files in `db/` by hand with `psql`, in this order: `00_roles.sql` (as postgres), `01` to `04` (as `eg_admin`, in a database named `expiryguard` owned by `eg_admin`), `07` (as postgres), then `05` and `06` (as `eg_admin`).
+Without bash, run the files in `db/` by hand with `psql`, in this order: `00_roles.sql` (as postgres), `01` to `04` (as `eg_admin`, in a database named `expiryguard` owned by `eg_admin`), `07` (as postgres), then `05`, `06` and `08` (as `eg_admin`).
 
 ## How it works
 

@@ -22,6 +22,7 @@ BEGIN
   RETURN NULL;
 END $$;
 
+-- Audit triggers: log every insert, update and delete on the four main tables.
 CREATE TRIGGER audit_users      AFTER INSERT OR UPDATE OR DELETE ON users         FOR EACH ROW EXECUTE FUNCTION trg_audit('user_id');
 CREATE TRIGGER audit_categories AFTER INSERT OR UPDATE OR DELETE ON categories    FOR EACH ROW EXECUTE FUNCTION trg_audit('category_id');
 CREATE TRIGGER audit_products   AFTER INSERT OR UPDATE OR DELETE ON products      FOR EACH ROW EXECUTE FUNCTION trg_audit('product_id');
@@ -35,6 +36,7 @@ BEGIN
   IF NEW.quantity > 0 AND NEW.status = 'Sold out' THEN NEW.status := 'In stock'; END IF;
   RETURN NEW;
 END $$;
+-- Refuse a batch whose expiry date is before its received date; keep the status in step with the quantity (0 = Sold out).
 CREATE TRIGGER batch_check BEFORE INSERT OR UPDATE ON stock_batches FOR EACH ROW EXECUTE FUNCTION trg_batch_check();
 
 -- 3. Automatic alerts: when a batch is saved, raise an alert if it is at risk; close its alerts when it leaves stock.
@@ -50,6 +52,7 @@ BEGIN
   END IF;
   RETURN NULL;
 END $$;
+-- Create an alert when a batch becomes Moderate, High or Expired.
 CREATE TRIGGER batch_alert AFTER INSERT OR UPDATE OF expiry_date, status, product_id ON stock_batches FOR EACH ROW EXECUTE FUNCTION trg_batch_alert();
 
 -- 4. Inventory adjustment: recording an action lowers the batch quantity and sets its status.
@@ -64,4 +67,5 @@ BEGIN
   END IF;
   RETURN NULL;
 END $$;
+-- Reduce the batch quantity (and mark it Removed/Sold out) when an action is recorded.
 CREATE TRIGGER activity_adjust AFTER INSERT ON activity_logs FOR EACH ROW EXECUTE FUNCTION trg_activity_adjust();

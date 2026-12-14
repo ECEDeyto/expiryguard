@@ -14,6 +14,7 @@ BEGIN
 EXCEPTION WHEN unique_violation THEN RAISE EXCEPTION 'Category "%" already exists.', p_name;
 END $$;
 
+-- Edit a category and its risk thresholds (High days must be less than Moderate days).
 CREATE PROCEDURE sp_category_update(p_id int, p_name varchar, p_moderate int, p_high int)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -26,6 +27,7 @@ BEGIN
 EXCEPTION WHEN unique_violation THEN RAISE EXCEPTION 'Category "%" already exists.', p_name;
 END $$;
 
+-- Delete a category; refused while products still use it.
 CREATE PROCEDURE sp_category_delete(p_id int)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -46,6 +48,7 @@ EXCEPTION
   WHEN foreign_key_violation THEN RAISE EXCEPTION 'Choose a valid category.';
 END $$;
 
+-- Edit a product; the name must stay unique.
 CREATE PROCEDURE sp_product_update(p_id int, p_category_id int, p_name varchar, p_unit varchar, p_is_active boolean)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -59,6 +62,7 @@ EXCEPTION
   WHEN foreign_key_violation THEN RAISE EXCEPTION 'Choose a valid category.';
 END $$;
 
+-- Delete a product only if it has no stock batches (mark it inactive instead).
 CREATE PROCEDURE sp_product_delete(p_id int)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -78,6 +82,7 @@ BEGIN
   VALUES (p_product_id, p_quantity, p_date_received, p_expiry_date, fn_current_user_id()) RETURNING batch_id INTO p_id;
 END $$;
 
+-- Edit a stock batch; the batch trigger re-checks the dates.
 CREATE PROCEDURE sp_batch_update(p_id bigint, p_product_id int, p_quantity int, p_date_received date, p_expiry_date date)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -88,6 +93,7 @@ BEGIN
 EXCEPTION WHEN foreign_key_violation THEN RAISE EXCEPTION 'Choose a valid product.';
 END $$;
 
+-- Delete a stock batch.
 CREATE PROCEDURE sp_batch_delete(p_id bigint)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -110,6 +116,7 @@ BEGIN
   VALUES (p_batch_id, fn_current_user_id(), p_action, p_quantity, nullif(btrim(p_reason), '')) RETURNING log_id INTO p_id;
 END $$;
 
+-- Mark an alert as seen by the signed-in user.
 CREATE PROCEDURE sp_alert_acknowledge(p_id bigint)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
@@ -152,6 +159,7 @@ BEGIN
 EXCEPTION WHEN unique_violation THEN RAISE EXCEPTION 'Username "%" is already taken.', p_username;
 END $$;
 
+-- Delete a user; you cannot delete yourself, and a user with recorded work should be set Inactive instead.
 CREATE PROCEDURE sp_user_delete(p_id int)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN

@@ -47,4 +47,10 @@ tr.risk-Low > td:first-child { box-shadow: inset 5px 0 0 #2f9e44; }
 .login-logo .brand-logo { width: 54px; height: 54px; margin: 0 0 .5rem; background: #0f766e; border-radius: 50%; padding: 2px; }
 @media (max-width: 575px) { .btn { padding: .5rem .85rem; } .stat { font-size: 1.6rem; } .table > :not(caption) > * > * { padding: .5rem .4rem; font-size: .85rem; } .table .btn { padding: .25rem .4rem; font-size: .8rem; white-space: nowrap; } .table thead th { font-size: .68rem; } }
 @media print { .no-print, .navbar, .modal, #msg { display: none !important; } body { background: #fff; } }
-@media (min-width: 1200px) and (max-width: 1399px) { .navbar .nav-link { padding-left: .45rem; padding-right: .45rem; font-size: .9rem; } }
+@media (min-width: 1200px) and (max-width: 1399px) { .navbar .nav-link { padding-left: .35rem; padding-right: .35rem; font-size: .88rem; } .navbar .navbar-text { margin-right: .5rem !important; } .navbar .btn-sm { padding: .2rem .45rem; font-size: .8rem; } }
+
+/* Product picker: a short list that opens under the search box. */
+.picker { position: relative; }
+.picker-list { position: absolute; z-index: 1065; left: 0; right: 0; top: 100%; max-height: 16rem; overflow-y: auto; box-shadow: 0 6px 18px rgba(16, 24, 40, .18); border-radius: .5rem; }
+.picker-list .list-group-item { padding: .6rem .85rem; }
+.navbar .btn { white-space: nowrap; }
